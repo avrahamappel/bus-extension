@@ -5,35 +5,46 @@
     nixpkgs.url = "nixpkgs/nixpkgs-unstable";
   };
 
-  outputs = inputs@{ self, flake-parts, ... }:
+  outputs = { self, nixpkgs, ... }:
 
-    flake-parts.lib.mkFlake { inherit inputs; } ({ ... }: {
+    let
+      inherit (nixpkgs) lib;
 
       systems = [
         "x86_64-linux"
         "aarch64-darwin"
       ];
 
-      perSystem = { config, pkgs, ... }: {
-        packages = rec {
-          bus-extension = (pkgs.callPackage ./. {
-            inherit wasm-bindgen-cli;
-          }) {
-            version = builtins.concatStringsSep "-" [
-              (builtins.substring 0 4 self.lastModifiedDate)
-              (builtins.substring 4 2 self.lastModifiedDate)
-              (builtins.substring 6 2 self.lastModifiedDate)
-              (self.shortRev or self.dirtyShortRev)
-            ];
-          };
+      perSystem = f: lib.genAttrs systems (system: f {
+        inherit system;
+        pkgs = import nixpkgs {
+          inherit system;
+        };
+      });
 
-          wasm-bindgen-cli = pkgs.callPackage ./wasm-bindgen-cli.nix { };
+    in
 
-          default = bus-extension;
+    {
+      packages = perSystem ({ pkgs, ... }: rec {
+        bus-extension = (pkgs.callPackage ./. {
+          inherit wasm-bindgen-cli;
+        }) {
+          version = builtins.concatStringsSep "-" [
+            (builtins.substring 0 4 self.lastModifiedDate)
+            (builtins.substring 4 2 self.lastModifiedDate)
+            (builtins.substring 6 2 self.lastModifiedDate)
+            (self.shortRev or self.dirtyShortRev)
+          ];
         };
 
-        devShells.default = pkgs.mkShell {
-          packages = config.packages.default.nativeBuildInputs ++ (with pkgs; [
+        wasm-bindgen-cli = pkgs.callPackage ./wasm-bindgen-cli.nix { };
+
+        default = bus-extension;
+      });
+
+      devShells = perSystem ({ pkgs, system, ... }: {
+        default = pkgs.mkShell {
+          packages = self.packages.${system}.default.nativeBuildInputs ++ (with pkgs; [
             bacon
             clippy
             rust-analyzer
@@ -41,8 +52,10 @@
             zip
           ]);
         };
+      });
 
-        apps.update-wasm-bindgen = {
+      apps = perSystem ({ pkgs, ... }: {
+        update-wasm-bindgen = {
           type = "app";
           program = pkgs.writeShellScriptBin "update-wasm-bindgen" ''
             ${pkgs.lib.getExe pkgs.nix-update} \
@@ -52,6 +65,6 @@
               wasm-bindgen-cli
           '';
         };
-      };
-    });
+      });
+    };
 }
