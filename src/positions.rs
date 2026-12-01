@@ -55,7 +55,7 @@ pub struct StopPosition {
 
 #[cfg(test)]
 mod tests {
-    use jiff::Zoned;
+    use jiff::ZonedDateTime;
 
     use super::*;
 
@@ -107,7 +107,7 @@ mod tests {
             heading: Some(Direction::SE),
             heading_degrees: Some(12.34),
             speed: Some(45.0),
-            time: Some(Zoned::now().datetime()),
+            time: Some(ZonedDateTime::now().datetime()),
         });
 
         assert_eq!(43.75, bus_positions.get().unwrap().latitude);
@@ -121,7 +121,7 @@ mod tests {
             heading: Some(Direction::SE),
             heading_degrees: Some(12.34),
             speed: Some(45.0),
-            time: Some(Zoned::now().datetime()),
+            time: Some(ZonedDateTime::now().datetime()),
         }]);
 
         assert_eq!(43.75, bus_positions.get().unwrap().latitude);
@@ -143,7 +143,7 @@ mod tests {
                 heading: Some(Direction::SE),
                 heading_degrees: Some(12.34),
                 speed: Some(45.0),
-                time: Some(Zoned::now().datetime()),
+                time: Some(ZonedDateTime::now().datetime()),
             },
             BusPosition {
                 latitude: 43.73,
@@ -151,7 +151,7 @@ mod tests {
                 heading: Some(Direction::S),
                 heading_degrees: Some(12.45),
                 speed: Some(47.0),
-                time: Some(Zoned::now().datetime()),
+                time: Some(ZonedDateTime::now().datetime()),
             },
         ]);
 
