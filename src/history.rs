@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use gloo_storage::{errors::StorageError, LocalStorage, Storage};
-use jiff::{civil::Date, ToSpan, Zoned};
+use jiff::{civil::Date, ToSpan, ZonedDateTime};
 use wasm_bindgen::prelude::*;
 
 use crate::positions::BusPosition;
@@ -12,7 +12,7 @@ const STORAGE_KEY: &str = "bus-extension.bus-position-history";
 
 pub fn store_bus_location(bus_position: BusPosition) -> Result<(), JsValue> {
     let mut history: History = LocalStorage::get(STORAGE_KEY).unwrap_or_default();
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
 
     // Prune history older than 30 days
     prune_history(&mut history, today);
